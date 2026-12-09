@@ -34,6 +34,18 @@
 					<th>Birthdate</th>
 					<td id="citBirth"></td>
 				</tr>
+				<tr id="genderRow">
+					<th>I am</th>
+					<td id="citGen"></td>
+				<tr>
+				<tr id="bGenderRow">
+					<th>I was born</th>
+					<td id="citBGen"></td>
+				<tr>
+				<tr id="genderScaleRow">
+					<th>Gender Score</th>
+					<td id="citGenS"></td>
+				<tr>
 				<tr id="heightRow">
 					<th>Height</th>
 					<td id="citHeight"></td>
@@ -152,8 +164,11 @@
 	}
 
 	class Citizen {
-		constructor(birthDate, height, weight, name, partner, paramour, anniversary, humility, emotionality, extraversion, agreeableness, conscientiousness, creativity, attraction, sex, homo, friendCoworker, traits, favorites, favoriteRanks) {
+		constructor(birthDate, gender, bGender, gScale, height, weight, name, partner, paramour, anniversary, humility, emotionality, extraversion, agreeableness, conscientiousness, creativity, attraction, sex, homo, friendCoworker, traits, favorites, favoriteRanks) {
 			this.birthDate = birthDate;
+			this.gender = gender;
+			this.bGender = bGender;
+			this.gScale = gScale;
 			this.height = height;
 			this.weight = weight;
 			this.name = name;
@@ -204,7 +219,13 @@
 			reader.readAsText(file);
 		});
 	}
-        
+	
+	function numToGender(genStr) {
+		if(genStr == "0") {return "Male";}
+		else if(genStr == "1") {return "Female";}
+		else {return "NonBinary";}
+	}
+
 	function processStringIntoClassObjects(textData) {
 		const objectsArray = [];
 		let citBlockHolder;
@@ -223,6 +244,9 @@
 			const end = edLocator[index];
 			citBlockHolder = textData.substring(start, end);
 			const birthday = citBlockHolder.substring(citBlockHolder.search("birthday") + 11, citBlockHolder.indexOf(',', citBlockHolder.search("birthday")) - 1);
+			const gender = citBlockHolder.substring(citBlockHolder.search("gender\"") + 8, citBlockHolder.indexOf(',', citBlockHolder.search("gender\"")));
+			const bGender = citBlockHolder.substring(citBlockHolder.search("bGender") + 9, citBlockHolder.indexOf(',', citBlockHolder.search("bGender")));
+			const gScale = citBlockHolder.substring(citBlockHolder.search("genderScale") + 13, citBlockHolder.indexOf(',', citBlockHolder.search("genderScale")));
 			const height = citBlockHolder.substring(citBlockHolder.search("heightCM") + 10, citBlockHolder.indexOf(',', citBlockHolder.search("heightCM")));
 			const weight = citBlockHolder.substring(citBlockHolder.search("weightKG") + 10, citBlockHolder.indexOf(',', citBlockHolder.search("weightKG")));
 			const name = citBlockHolder.substring(citBlockHolder.search("citizenName") + 14, citBlockHolder.indexOf(',', citBlockHolder.search("citizenName")) - 1);
@@ -273,7 +297,7 @@
 			const favItems = favStr.split("\",\"");
 			const favRankStr = citBlockHolder.substring(citBlockHolder.indexOf('[', citBlockHolder.indexOf("favItemRanks")) + 1, citBlockHolder.indexOf(']', citBlockHolder.indexOf("favItemRanks")));
 			const favRanks = favRankStr.split(",");
-			objectsArray.push(new Citizen(birthday, height, weight, name, partner, paramour, anniversary, humility, emotionality, extraversion, agreeableness, conscientiousness, creativity, attract, sex, homo, acquaint, traits, favItems, favRanks));
+			objectsArray.push(new Citizen(birthday, gender, bGender, gScale, height, weight, name, partner, paramour, anniversary, humility, emotionality, extraversion, agreeableness, conscientiousness, creativity, attract, sex, homo, acquaint, traits, favItems, favRanks));
 		});
 
 		return objectsArray;
@@ -328,6 +352,9 @@
 		if (selectedCitizen === "") {return;}
 		document.getElementById("citName").textContent = citizenArray[selectedCitizen].name;
 		document.getElementById("citBirth").textContent = citizenArray[selectedCitizen].birthDate;
+		document.getElementById("citGen").textContent = numToGender(citizenArray[selectedCitizen].gender);
+		document.getElementById("citBGen").textContent = numToGender(citizenArray[selectedCitizen].bGender);
+		document.getElementById("citGenS").textContent = citizenArray[selectedCitizen].gScale;
 		document.getElementById("citHeight").textContent = citizenArray[selectedCitizen].height + " CM";
 		document.getElementById("citWeight").textContent = citizenArray[selectedCitizen].weight + " KG";
 		if(citizenArray[selectedCitizen].partner != "-1"){
